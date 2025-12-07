@@ -1,0 +1,25 @@
+bin = [
+    { name = "2025_day1_sol1_part1", path = "src/2025/day1/sol1_part1.rs" },
+    { name = "2025_day1_sol1", path = "src/2025/day1/sol1_part2.rs" },
+    { name = "2025_day1_sol2", path = "src/2025/day1/sol2_part2.rs" },
+    { name = "2025_day1_sol3", path = "src/2025/day1/sol3_part2.rs" },
+    { name = "2025_day1_sol4", path = "src/2025/day1/sol4_part2.rs" },
+]
+
+[package]
+name = "aoc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[lints.clippy]
+fallible_impl_from = "deny"
+wildcard_enum_match_arm = "deny"
+unneeded_field_pattern = "deny"
+fn_params_excessive_bools = "deny"
+must_use_candidate = "deny"
+
+[profile.profiling]
+inherits = "release"
+debug = "full"

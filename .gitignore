@@ -1,0 +1,8 @@
+/target
+**/input.txt
+**/sampleInput.txt
+flamegraph.svg
+perf.data*
+profile.json.gz
+.idea
+
