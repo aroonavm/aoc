@@ -1,8 +1,11 @@
 use std::time;
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Cursor, Read, Seek, SeekFrom};
 use std::str::FromStr;
 
+/// For profiling with Samply, run: `rm -rf target/ && cargo build --profile profiling --features profiling --bin 2025_day1_sol4 && samply record --rate 20000 target/profiling/2025_day1_sol4`
+/// For running the release build once: `cargo run --profile release --bin 2025_day1_sol4`
+/// For calculating the average input/processing times: `./bench.sh "cargo run --profile release --bin 2025_day1_sol4" 50`
 struct Position {
     position: u32, total_positions: u32
 }
@@ -73,7 +76,7 @@ impl Dial {
     }
 }
 
-fn solve(mut buffer: BufReader<File>) -> Result<(u32, u128, u128), String> {
+fn solve(mut buffer: BufReader<impl Read>) -> Result<(u32, u128, u128), String> {
     let mut password = 0;
     let mut dial = Dial::new(50, 100);
     let mut input_nanos = 0u128;
@@ -81,16 +84,25 @@ fn solve(mut buffer: BufReader<File>) -> Result<(u32, u128, u128), String> {
     let mut buffer_string = String::new();
 
     loop {
+        #[cfg(not(feature = "profiling"))]
         let t_io = time::Instant::now();
         let len = buffer.read_line(&mut buffer_string).map_err(|err| format!("Error reading from input: {err}"))?;
         if len == 0 { break }
-        input_nanos += t_io.elapsed().as_nanos();
 
+        #[cfg(not(feature = "profiling"))]
+        {
+            input_nanos += t_io.elapsed().as_nanos();
+        }
+        #[cfg(not(feature = "profiling"))]
         let t_proc = time::Instant::now();
+
         let dial_rotation: Result<DialRotation, _> = buffer_string.trim_ascii_end().parse();
         let dial_rotation = dial_rotation.map_err(|err| format!("Error while parsing a particular line in input: {err}"))?;
         password +=dial.rotate(dial_rotation);
-        processing_nanos += t_proc.elapsed().as_nanos();
+        #[cfg(not(feature = "profiling"))]
+        {
+            processing_nanos += t_proc.elapsed().as_nanos();
+        }
         buffer_string.clear();
     }
 
@@ -98,13 +110,31 @@ fn solve(mut buffer: BufReader<File>) -> Result<(u32, u128, u128), String> {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let total_time = time::Instant::now();
-    let fs_reader = BufReader::new(File::open("src/2025/day1/input.txt")?);
-    let (password, input_nanos, processing_nanos) = solve(fs_reader)?;
-    println!("total_time={}µs", total_time.elapsed().as_micros());
-    println!("input_time={}µs", input_nanos/1000);
-    println!("processing_time={}µs", processing_nanos/1000);
-    println!("password={password:?}");
+    #[cfg(feature = "profiling")]
+    {
+        const ITERATIONS: u32 = 1000000;
+        let mut file_content = Vec::new();
+        let mut file = File::open("src/2025/day1/sampleInput.txt").unwrap();
+        file.read_to_end(&mut file_content).unwrap();
+        let mut cs = Cursor::new(file_content);
+        for _ in 0..ITERATIONS {
+            cs.seek(SeekFrom::Start(0))?;
+            let fs_reader = BufReader::new(&mut cs);
+            let (password, _, _) = solve(fs_reader)?;
+            std::hint::black_box(password);
+        }
+    }
+
+    #[cfg(not(feature = "profiling"))]
+    {
+        let total_time = time::Instant::now();
+        let fs_reader = BufReader::new(File::open("src/2025/day1/input.txt")?);
+        let (password, input_nanos, processing_nanos) = solve(fs_reader)?;
+        println!("total_time={}µs", total_time.elapsed().as_micros());
+        println!("input_time={}µs", input_nanos/1000);
+        println!("processing_time={}µs", processing_nanos/1000);
+        println!("password={password:?}");
+    }
     Ok(())
 }
 

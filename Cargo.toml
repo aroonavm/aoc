@@ -11,6 +11,9 @@ name = "aoc"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+profiling = []
+
 [dependencies]
 
 [lints.clippy]
@@ -23,3 +26,5 @@ must_use_candidate = "deny"
 [profile.profiling]
 inherits = "release"
 debug = "full"
+lto = "off"
+strip = "none"

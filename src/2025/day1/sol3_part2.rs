@@ -3,6 +3,9 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::str::FromStr;
 
+/// For profiling with Samply, run: `rm -rf target/ && cargo build --profile profiling --bin 2025_day1_sol3 && samply record --rate 20000 target/profiling/2025_day1_sol3`
+/// For running the release build once: `cargo run --profile release --bin 2025_day1_sol3`
+/// For calculating the average input/processing times: `./bench.sh "cargo run --profile release --bin 2025_day1_sol3" 50`
 struct Position {
     position: u32, total_positions: u32
 }
